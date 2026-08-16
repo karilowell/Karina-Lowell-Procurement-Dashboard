@@ -1,0 +1,1070 @@
+<title>Karina Lowell Procurement Dashboard</title>
+<style>
+  :root{
+    color-scheme: light;
+    --page:#f6f6f2;
+    --surface:#ffffff;
+    --surface-2:#fbfbf8;
+    --ink:#14181f;
+    --ink-2:#565b66;
+    --muted:#8a8f99;
+    --border:rgba(20,24,31,0.10);
+    --border-strong:rgba(20,24,31,0.18);
+    --accent:#2a78d6;
+    --accent-ink:#ffffff;
+    --accent-wash:rgba(42,120,214,0.10);
+    --shadow: 0 1px 2px rgba(20,24,31,0.04), 0 8px 24px rgba(20,24,31,0.06);
+
+    --status-good-fg:#0a7d0a;
+    --status-good-bg:rgba(12,163,12,0.12);
+    --status-warn-fg:#8a5a00;
+    --status-warn-bg:rgba(250,178,25,0.20);
+    --status-crit-fg:#b23030;
+    --status-crit-bg:rgba(208,59,59,0.12);
+    --status-info-fg:#2a78d6;
+    --status-info-bg:rgba(42,120,214,0.10);
+
+    --cat-software:#2a78d6;
+    --cat-hardware:#c85a26;
+    --cat-services:#158f63;
+    --cat-marketing:#b3790a;
+    --cat-facilities:#c14e79;
+    --cat-it:#1f8a1f;
+    --cat-travel:#4a3aa7;
+    --cat-supplies:#c53c3b;
+
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Consolas", monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme: dark;
+      --page:#0d0f13;
+      --surface:#171a20;
+      --surface-2:#1d2027;
+      --ink:#f2f3f5;
+      --ink-2:#b8bcc4;
+      --muted:#82868f;
+      --border:rgba(255,255,255,0.10);
+      --border-strong:rgba(255,255,255,0.18);
+      --accent:#4a90e8;
+      --accent-ink:#0d0f13;
+      --accent-wash:rgba(74,144,232,0.16);
+      --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+
+      --status-good-fg:#4fd44f;
+      --status-good-bg:rgba(12,163,12,0.22);
+      --status-warn-fg:#f5c451;
+      --status-warn-bg:rgba(250,178,25,0.20);
+      --status-crit-fg:#f08787;
+      --status-crit-bg:rgba(208,59,59,0.22);
+      --status-info-fg:#6ea8f0;
+      --status-info-bg:rgba(74,144,232,0.16);
+
+      --cat-software:#3987e5;
+      --cat-hardware:#d95926;
+      --cat-services:#199e70;
+      --cat-marketing:#c98500;
+      --cat-facilities:#d55181;
+      --cat-it:#008300;
+      --cat-travel:#9085e9;
+      --cat-supplies:#e66767;
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme: dark;
+    --page:#0d0f13;
+    --surface:#171a20;
+    --surface-2:#1d2027;
+    --ink:#f2f3f5;
+    --ink-2:#b8bcc4;
+    --muted:#82868f;
+    --border:rgba(255,255,255,0.10);
+    --border-strong:rgba(255,255,255,0.18);
+    --accent:#4a90e8;
+    --accent-ink:#0d0f13;
+    --accent-wash:rgba(74,144,232,0.16);
+    --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 8px 24px rgba(0,0,0,0.35);
+
+    --status-good-fg:#4fd44f;
+    --status-good-bg:rgba(12,163,12,0.22);
+    --status-warn-fg:#f5c451;
+    --status-warn-bg:rgba(250,178,25,0.20);
+    --status-crit-fg:#f08787;
+    --status-crit-bg:rgba(208,59,59,0.22);
+    --status-info-fg:#6ea8f0;
+    --status-info-bg:rgba(74,144,232,0.16);
+
+    --cat-software:#3987e5;
+    --cat-hardware:#d95926;
+    --cat-services:#199e70;
+    --cat-marketing:#c98500;
+    --cat-facilities:#d55181;
+    --cat-it:#008300;
+    --cat-travel:#9085e9;
+    --cat-supplies:#e66767;
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:var(--font-ui);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,p,ul{margin:0;padding:0;}
+  ul{list-style:none;}
+  button{font-family:inherit;cursor:pointer;}
+  input,select,textarea,button{font-family:inherit;font-size:inherit;color:inherit;}
+  table{border-collapse:collapse;width:100%;}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}
+  }
+
+  .icon{width:1em;height:1em;display:inline-block;vertical-align:-0.15em;}
+  .icon svg{width:100%;height:100%;display:block;}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:40;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+  }
+  .topbar-inner{
+    max-width:1280px;margin:0 auto;
+    display:flex;align-items:center;gap:24px;
+    padding:0 24px;height:60px;
+  }
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:16.5px;letter-spacing:-0.01em;white-space:nowrap;}
+  .brand-mark{
+    width:26px;height:26px;border-radius:7px;
+    background:var(--ink);color:var(--page);
+    display:flex;align-items:center;justify-content:center;flex:none;
+    font-size:10.5px;font-weight:700;letter-spacing:0.01em;
+  }
+  .brand-mark .icon{width:15px;height:15px;}
+  .tabs{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab-btn{
+    display:flex;align-items:center;gap:7px;
+    padding:8px 13px;border:none;background:transparent;border-radius:8px;
+    color:var(--ink-2);font-size:13.5px;font-weight:560;white-space:nowrap;
+    transition:background 0.12s ease, color 0.12s ease;
+  }
+  .tab-btn .icon{width:15px;height:15px;}
+  .tab-btn:hover{background:var(--surface-2);color:var(--ink);}
+  .tab-btn.active{background:var(--accent-wash);color:var(--accent);}
+  .top-actions{display:flex;align-items:center;gap:10px;flex:none;}
+  .icon-btn{
+    position:relative;
+    width:34px;height:34px;border-radius:9px;border:1px solid var(--border);
+    background:var(--surface);display:flex;align-items:center;justify-content:center;
+    color:var(--ink-2);transition:background 0.12s ease,border-color .12s ease;
+  }
+  .icon-btn:hover{background:var(--surface-2);border-color:var(--border-strong);color:var(--ink);}
+  .icon-btn .icon{width:17px;height:17px;}
+  .cart-badge{
+    position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;
+    border-radius:999px;background:var(--accent);color:var(--accent-ink);
+    font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .avatar{
+    width:34px;height:34px;border-radius:999px;background:var(--ink);color:var(--page);
+    display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:650;flex:none;
+  }
+
+  /* ---------- layout ---------- */
+  .page{max-width:1280px;margin:0 auto;padding:28px 24px 64px;}
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .page-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+  .eyebrow{font-size:11.5px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:var(--muted);}
+  .page-title{font-size:21px;font-weight:650;letter-spacing:-0.01em;margin-top:4px;text-wrap:balance;}
+  .page-sub{font-size:13px;color:var(--ink-2);margin-top:4px;}
+
+  .section{margin-top:36px;}
+  .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+  .section-title{font-size:15px;font-weight:650;}
+  .section-note{font-size:12.5px;color:var(--muted);}
+
+  /* ---------- KPI tiles ---------- */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:12px;}
+  .kpi-tile{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:15px 16px;display:flex;flex-direction:column;gap:8px;
+  }
+  .kpi-label{font-size:11.5px;font-weight:650;letter-spacing:0.04em;text-transform:uppercase;color:var(--muted);}
+  .kpi-value{font-size:25px;font-weight:650;letter-spacing:-0.01em;font-variant-numeric:tabular-nums;}
+  .kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;width:fit-content;}
+  .kpi-delta .icon{width:12px;height:12px;}
+  .kpi-delta.good{color:var(--status-good-fg);}
+  .kpi-delta.warn{color:var(--status-warn-fg);}
+  .kpi-delta.neutral{color:var(--muted);font-weight:500;}
+
+  /* ---------- category tiles ---------- */
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px;}
+  .cat-card{
+    position:relative;text-align:left;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:16px 16px 14px;overflow:hidden;
+    transition:border-color .12s ease, transform .12s ease, box-shadow .12s ease;
+  }
+  .cat-card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent-c);
+  }
+  .cat-card:hover{border-color:var(--border-strong);box-shadow:var(--shadow);transform:translateY(-1px);}
+  .cat-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .cat-badge{
+    width:34px;height:34px;border-radius:9px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:color-mix(in srgb, var(--accent-c) 16%, transparent);color:var(--accent-c);
+  }
+  .cat-badge .icon{width:18px;height:18px;}
+  .cat-name{font-size:14.5px;font-weight:630;margin-top:10px;}
+  .cat-spend{display:flex;align-items:baseline;gap:6px;margin-top:9px;}
+  .cat-spend-num{font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;letter-spacing:-0.01em;}
+  .cat-spend-of{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .cat-bar-track{height:5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);margin-top:9px;overflow:hidden;}
+  .cat-bar-fill{height:100%;border-radius:999px;background:var(--accent-c);}
+  .cat-meta{display:flex;align-items:center;justify-content:space-between;margin-top:11px;gap:10px;}
+  .cat-meta-text{font-size:11.5px;color:var(--muted);}
+  .cat-spark{flex:none;}
+
+  /* ---------- catalog ---------- */
+  .filter-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .search-box{
+    display:flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--border);border-radius:9px;
+    padding:8px 12px;min-width:220px;flex:1 1 240px;max-width:340px;
+  }
+  .search-box .icon{width:15px;height:15px;color:var(--muted);flex:none;}
+  .search-box input{border:none;background:transparent;outline:none;width:100%;font-size:13.5px;color:var(--ink);}
+  .search-box input::placeholder{color:var(--muted);}
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap;}
+  .chip{
+    border:1px solid var(--border);background:var(--surface);color:var(--ink-2);
+    padding:6.5px 12px;border-radius:999px;font-size:12.5px;font-weight:570;
+    display:flex;align-items:center;gap:6px;white-space:nowrap;
+    transition:background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .chip:hover{border-color:var(--border-strong);color:var(--ink);}
+  .chip.active{background:var(--ink);color:var(--page);border-color:var(--ink);}
+  .chip-dot{width:7px;height:7px;border-radius:999px;flex:none;background:var(--dot,var(--muted));}
+  .chip-count{font-variant-numeric:tabular-nums;opacity:0.7;}
+
+  .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+  .item-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:15px;display:flex;flex-direction:column;gap:10px;
+  }
+  .item-eyebrow{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:650;letter-spacing:0.03em;text-transform:uppercase;color:var(--accent-c);}
+  .item-name{font-size:14.5px;font-weight:630;line-height:1.3;text-wrap:balance;}
+  .item-vendor{font-size:12.5px;color:var(--ink-2);}
+  .item-bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;}
+  .item-price{font-size:14.5px;font-weight:650;font-variant-numeric:tabular-nums;}
+  .item-unit{font-size:11px;color:var(--muted);font-weight:500;}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+  .stepper button{width:26px;height:26px;background:var(--surface);border:none;color:var(--ink-2);font-size:14px;display:flex;align-items:center;justify-content:center;}
+  .stepper button:hover{background:var(--surface-2);color:var(--ink);}
+  .stepper input{width:30px;text-align:center;border:none;background:transparent;font-size:12.5px;font-variant-numeric:tabular-nums;}
+  .add-btn{
+    background:var(--ink);color:var(--page);border:none;border-radius:8px;
+    padding:7px 12px;font-size:12.5px;font-weight:620;display:flex;align-items:center;gap:6px;
+    transition:opacity .12s ease;
+  }
+  .add-btn:hover{opacity:0.85;}
+  .add-btn.added{background:var(--status-good-bg);color:var(--status-good-fg);}
+  .add-btn .icon{width:13px;height:13px;}
+  .empty-state{padding:48px 16px;text-align:center;color:var(--muted);font-size:13.5px;}
+
+  /* ---------- tables ---------- */
+  .table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+  .table-wrap{overflow-x:auto;}
+  .data-table{min-width:640px;}
+  .data-table th{
+    text-align:left;font-size:11px;font-weight:650;letter-spacing:0.04em;text-transform:uppercase;
+    color:var(--muted);padding:11px 16px;border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  .data-table td{
+    padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);
+    color:var(--ink);white-space:nowrap;
+  }
+  .data-table tbody tr:last-child td{border-bottom:none;}
+  .data-table tbody tr{transition:background .12s ease;}
+  .data-table tbody tr:hover{background:var(--surface-2);}
+  .num{text-align:right;font-variant-numeric:tabular-nums;}
+  .mono{font-family:var(--font-mono);font-size:12px;color:var(--ink-2);}
+  .cat-tag{display:flex;align-items:center;gap:7px;}
+  .cat-tag .chip-dot{background:var(--dot);}
+
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;padding:3.5px 9px;border-radius:999px;
+    font-size:11.5px;font-weight:630;white-space:nowrap;
+  }
+  .pill .icon{width:11px;height:11px;}
+  .pill.good{background:var(--status-good-bg);color:var(--status-good-fg);}
+  .pill.warn{background:var(--status-warn-bg);color:var(--status-warn-fg);}
+  .pill.crit{background:var(--status-crit-bg);color:var(--status-crit-fg);}
+  .pill.info{background:var(--status-info-bg);color:var(--status-info-fg);}
+  .pill.neutral{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--border);}
+
+  .mini-progress{display:flex;align-items:center;gap:8px;}
+  .mini-progress-track{width:64px;height:5px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden;flex:none;}
+  .mini-progress-fill{height:100%;background:var(--accent);border-radius:999px;}
+  .mini-progress-label{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+
+  .table-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+
+  /* ---------- drawer ---------- */
+  .scrim{
+    position:fixed;inset:0;background:rgba(10,12,16,0.42);z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .18s ease;
+  }
+  .scrim.open{opacity:1;pointer-events:auto;}
+  .drawer{
+    position:fixed;top:0;right:0;bottom:0;width:min(400px,100vw);z-index:61;
+    background:var(--surface);border-left:1px solid var(--border);
+    display:flex;flex-direction:column;
+    transform:translateX(100%);transition:transform .2s ease;
+    box-shadow:-12px 0 32px rgba(0,0,0,0.12);
+  }
+  .drawer.open{transform:translateX(0);}
+  .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 18px;border-bottom:1px solid var(--border);flex:none;}
+  .drawer-title{font-size:15.5px;font-weight:650;}
+  .drawer-close{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--ink-2);}
+  .drawer-close:hover{background:var(--surface-2);color:var(--ink);}
+  .drawer-close .icon{width:14px;height:14px;}
+  .drawer-body{flex:1;overflow-y:auto;padding:16px 18px;}
+  .drawer-foot{flex:none;padding:16px 18px;border-top:1px solid var(--border);background:var(--surface-2);}
+
+  .cart-line{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--border);}
+  .cart-line:last-child{border-bottom:none;}
+  .cart-line-info{flex:1;min-width:0;}
+  .cart-line-name{font-size:13px;font-weight:600;line-height:1.3;}
+  .cart-line-vendor{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .cart-line-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none;}
+  .cart-line-total{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;}
+  .remove-btn{color:var(--muted);font-size:11.5px;background:none;border:none;text-decoration:underline;text-underline-offset:2px;}
+  .remove-btn:hover{color:var(--status-crit-fg);}
+  .subtotal-row{display:flex;align-items:center;justify-content:space-between;font-size:13.5px;margin-bottom:12px;}
+  .subtotal-row strong{font-size:16px;font-variant-numeric:tabular-nums;}
+
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:12px;font-weight:620;color:var(--ink-2);margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%;border:1px solid var(--border);background:var(--page);color:var(--ink);
+    border-radius:8px;padding:9px 11px;font-size:13.5px;
+  }
+  .field textarea{resize:vertical;min-height:74px;}
+  .field input:focus, .field select:focus, .field textarea:focus{border-color:var(--accent);}
+
+  .btn-primary{
+    width:100%;background:var(--accent);color:var(--accent-ink);border:none;border-radius:9px;
+    padding:11px 14px;font-size:13.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .btn-primary:hover{opacity:0.9;}
+  .btn-primary:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-ghost{
+    width:100%;background:transparent;color:var(--ink-2);border:1px solid var(--border);border-radius:9px;
+    padding:10px 14px;font-size:13px;font-weight:600;margin-top:8px;
+  }
+  .btn-ghost:hover{background:var(--surface-2);color:var(--ink);}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,12px);z-index:70;
+    background:var(--ink);color:var(--page);padding:12px 18px;border-radius:10px;
+    font-size:13px;font-weight:580;display:flex;align-items:center;gap:9px;
+    opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+    box-shadow:var(--shadow);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  .toast .icon{width:15px;height:15px;color:var(--status-good-fg);}
+
+  /* ---------- settings ---------- */
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:16px;align-items:start;}
+  .settings-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+  .settings-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+  .settings-card-heading{display:flex;align-items:center;gap:11px;}
+  .settings-card-icon{width:32px;height:32px;border-radius:9px;background:var(--accent-wash);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none;}
+  .settings-card-icon .icon{width:17px;height:17px;}
+  .settings-card-title{font-size:15px;font-weight:650;}
+  .settings-card-desc{font-size:12.5px;color:var(--ink-2);line-height:1.5;margin-bottom:18px;}
+  .field-hint{font-size:11.5px;color:var(--muted);margin-top:5px;line-height:1.4;}
+  .check-row{display:flex;align-items:center;gap:9px;padding:6px 0;font-size:13px;color:var(--ink);cursor:pointer;}
+  .check-row input[type="checkbox"]{width:16px;height:16px;accent-color:var(--accent);flex:none;}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--border);margin-top:4px;}
+  .toggle-label{font-size:13px;font-weight:620;}
+  .toggle{position:relative;width:38px;height:22px;border-radius:999px;background:var(--border-strong);flex:none;border:none;padding:0;transition:background .15s ease;}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:999px;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,0.25);transition:transform .15s ease;}
+  .toggle.on{background:var(--accent);}
+  .toggle.on::after{transform:translateX(16px);}
+  .settings-actions{display:flex;gap:10px;margin-top:16px;}
+  .settings-actions .btn-ghost{width:auto;flex:1;margin-top:0;}
+  .settings-actions .btn-primary{width:auto;flex:1;}
+
+  .flash{animation:flash-row 1.6s ease 1;}
+  @keyframes flash-row{
+    0%{background:var(--accent-wash);}
+    100%{background:transparent;}
+  }
+
+  @media (max-width:640px){
+    .brand span{display:none;}
+    .page{padding:20px 14px 48px;}
+  }
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============================= ICONS ============================= */
+  const ICON = {
+    box:'<path d="M3 7.5 12 3l9 4.5M3 7.5 12 12m-9-4.5v9L12 21m0-9 9-4.5m-9 4.5v9m9-9v9L12 21"/>',
+    grid:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+    clipboard:'<path d="M9 4.5h6a1 1 0 0 1 1 1V6h1.5A1.5 1.5 0 0 1 19 7.5v11A1.5 1.5 0 0 1 17.5 20h-11A1.5 1.5 0 0 1 5 18.5v-11A1.5 1.5 0 0 1 6.5 6H8v-.5a1 1 0 0 1 1-1Z"/><path d="M9 10h6M9 13.5h6M9 17h3.5"/>',
+    receipt:'<path d="M6 3.5h12v17l-2.2-1.4L13.6 20l-2.2-1.4L9.2 20 7 18.6 4.8 20V6.5A3 3 0 0 1 6 3.5Z"/><path d="M9 8h6M9 11.5h6"/>',
+    search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m19.5 19.5-4.3-4.3"/>',
+    cart:'<circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17.5" cy="19.5" r="1.4"/><path d="M2.5 3.5h2.4l2.1 11.4a1.8 1.8 0 0 0 1.77 1.5h8.86a1.8 1.8 0 0 0 1.77-1.47l1.3-7.03H6.1"/>',
+    user:'<circle cx="12" cy="8.2" r="3.4"/><path d="M5 19.5c1.3-3.4 4-5 7-5s5.7 1.6 7 5"/>',
+    chevronRight:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
+    close:'<path d="m6 6 12 12M18 6 6 18"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    minus:'<path d="M5 12h14"/>',
+    check:'<path d="m4.5 12.5 5 5 10-10.5"/>',
+    checkCircle:'<circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.4 2.6 2.6 5-5.4"/>',
+    arrowUp:'<path d="M12 19V5M6 10.5 12 5l6 5.5"/>',
+    arrowDown:'<path d="M12 5v14M6 13.5 12 19l6-5.5"/>',
+    dash:'<path d="M5 12h14"/>',
+    alert:'<path d="M12 3.5 21.5 20h-19L12 3.5Z"/><path d="M12 10v4.2M12 17.2h.01"/>',
+    laptop:'<rect x="4.5" y="5" width="15" height="10" rx="1.3"/><path d="M2.5 19h19"/>',
+    cpu:'<rect x="6.5" y="6.5" width="11" height="11" rx="1.3"/><path d="M9.5 6.5V3M14.5 6.5V3M9.5 21v-3.5M14.5 21v-3.5M6.5 9.5H3M6.5 14.5H3M21 9.5h-3.5M21 14.5h-3.5"/><rect x="10" y="10" width="4" height="4"/>',
+    briefcase:'<rect x="3" y="7.5" width="18" height="12" rx="1.6"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/><path d="M3 12.5h18"/>',
+    megaphone:'<path d="M3.5 10v4a1 1 0 0 0 1 1H6l1 5h2l-.7-5h1.9l7.8 3V6.5l-7.8 3H4.5a1 1 0 0 0-1 1Z"/><path d="M19 9.5a3.2 3.2 0 0 1 0 5"/>',
+    building:'<rect x="4.5" y="3.5" width="10" height="17" rx="1"/><path d="M14.5 9.5H19a1 1 0 0 1 1 1v10h-5.5"/><path d="M7.5 7.5h.01M10.5 7.5h.01M7.5 11h.01M10.5 11h.01M7.5 14.5h.01M10.5 14.5h.01"/>',
+    cloud:'<path d="M7 18.5A4.5 4.5 0 0 1 7 9.6a5.5 5.5 0 0 1 10.7.9A3.8 3.8 0 0 1 17 18.5H7Z"/>',
+    plane:'<path d="M3 13.5 21 6l-6.5 8.5L11 21l-1.6-6L3 13.5Zm6.4 1.4L3 13.5"/><path d="m9.4 14.9 5.1-.1"/>',
+    package:'<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
+    sliders:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2.1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="7" cy="18" r="2.1" fill="currentColor" stroke="none"/>',
+    plug:'<path d="M9 2v5M15 2v5"/><rect x="6.5" y="7" width="11" height="6.5" rx="2"/><path d="M12 13.5V17"/><path d="M8 21a4 4 0 0 1 8 0"/>',
+    broadcast:'<circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/><path d="M8.7 15.3a4.7 4.7 0 0 1 6.6 0"/><path d="M5.8 12.3a9 9 0 0 1 12.4 0"/>',
+  };
+  function icon(name, cls){ return '<span class="icon'+(cls?(' '+cls):'')+'">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+ICON[name]+'</svg></span>'; }
+
+  /* ============================= DATA ============================= */
+  const CATEGORIES = [
+    { id:'software',   name:'Software & SaaS',        icon:'laptop',    color:'var(--cat-software)',  budget:1800000, spend:1420000, vendors:34, trend:[62,68,64,73,78,75,82,79] },
+    { id:'hardware',    name:'Hardware & Equipment',   icon:'cpu',       color:'var(--cat-hardware)',  budget:1000000, spend:860000,  vendors:21, trend:[70,66,74,80,77,83,88,86] },
+    { id:'services',    name:'Professional Services',  icon:'briefcase', color:'var(--cat-services)',  budget:1500000, spend:1120000, vendors:18, trend:[55,60,58,64,69,66,72,75] },
+    { id:'marketing',   name:'Marketing & Media',      icon:'megaphone', color:'var(--cat-marketing)', budget:600000,  spend:410000,  vendors:15, trend:[40,44,48,45,52,58,55,68] },
+    { id:'facilities',  name:'Facilities & Real Estate', icon:'building', color:'var(--cat-facilities)', budget:700000, spend:530000, vendors:9,  trend:[71,73,70,75,74,78,76,76] },
+    { id:'it',          name:'IT Services & Cloud',    icon:'cloud',     color:'var(--cat-it)',        budget:850000,  spend:690000,  vendors:12, trend:[58,63,67,71,74,79,81,81] },
+    { id:'travel',      name:'Travel & Expense',       icon:'plane',     color:'var(--cat-travel)',    budget:400000,  spend:260000,  vendors:6,  trend:[30,38,45,52,48,60,58,65] },
+    { id:'supplies',    name:'Office Supplies',        icon:'package',   color:'var(--cat-supplies)',  budget:150000,  spend:95000,   vendors:11, trend:[50,48,53,55,51,58,60,63] },
+  ];
+  const CAT = Object.fromEntries(CATEGORIES.map(c=>[c.id,c]));
+
+  const CATALOG = [
+    { id:'sw-1', cat:'software', name:'Sales Cloud Enterprise', vendor:'Salesforce', price:1500, unit:'seat / yr' },
+    { id:'sw-2', cat:'software', name:'Slack Enterprise Grid', vendor:'Slack Technologies', price:12.5, unit:'user / mo' },
+    { id:'sw-3', cat:'software', name:'Creative Cloud All Apps', vendor:'Adobe', price:79.99, unit:'user / mo' },
+    { id:'hw-1', cat:'hardware', name:'MacBook Pro 14" M4', vendor:'Apple', price:2399, unit:'unit' },
+    { id:'hw-2', cat:'hardware', name:'UltraSharp 27" Monitor', vendor:'Dell Technologies', price:429, unit:'unit' },
+    { id:'hw-3', cat:'hardware', name:'Aeron Chair', vendor:'Herman Miller', price:1695, unit:'unit' },
+    { id:'sv-1', cat:'services', name:'Strategic Sourcing Advisory', vendor:'McKinsey & Company', price:450, unit:'hour' },
+    { id:'sv-2', cat:'services', name:'Contract Legal Review', vendor:'Baker McKenzie', price:375, unit:'hour' },
+    { id:'sv-3', cat:'services', name:'Change Management Consulting', vendor:'Deloitte', price:325, unit:'hour' },
+    { id:'mk-1', cat:'marketing', name:'Programmatic Display Campaign', vendor:'The Trade Desk', price:25000, unit:'campaign' },
+    { id:'mk-2', cat:'marketing', name:'Brand Photography Package', vendor:'Wonderful Studio', price:6500, unit:'project' },
+    { id:'mk-3', cat:'marketing', name:'SEO & Content Retainer', vendor:'Distilled', price:8000, unit:'month' },
+    { id:'fc-1', cat:'facilities', name:'Office Cleaning Services', vendor:'ABM Industries', price:3200, unit:'month' },
+    { id:'fc-2', cat:'facilities', name:'Commercial HVAC Maintenance', vendor:'Johnson Controls', price:1850, unit:'quarter' },
+    { id:'fc-3', cat:'facilities', name:'Ergonomic Workstation Install', vendor:'Steelcase', price:940, unit:'unit' },
+    { id:'it-1', cat:'it', name:'Enterprise Support Plan', vendor:'Amazon Web Services', price:15000, unit:'month' },
+    { id:'it-2', cat:'it', name:'Managed SOC Monitoring', vendor:'Arctic Wolf', price:4200, unit:'month' },
+    { id:'it-3', cat:'it', name:'Cloud Backup & DR', vendor:'Veeam', price:2100, unit:'month' },
+    { id:'tr-1', cat:'travel', name:'Corporate Travel Management', vendor:'Amex GBT', price:35, unit:'booking' },
+    { id:'tr-2', cat:'travel', name:'Airport Lounge Membership', vendor:'Priority Pass', price:469, unit:'user / yr' },
+    { id:'tr-3', cat:'travel', name:'Preferred Hotel Program', vendor:'Marriott Bonvoy Business', price:189, unit:'night' },
+    { id:'os-1', cat:'supplies', name:'Standard Office Supply Kit', vendor:'Staples Business', price:180, unit:'kit' },
+    { id:'os-2', cat:'supplies', name:'Toner & Print Consumables', vendor:'Xerox', price:95, unit:'unit' },
+    { id:'os-3', cat:'supplies', name:'Breakroom Pantry Service', vendor:'Bevi', price:250, unit:'month' },
+  ];
+
+  let requests = [
+    { id:1042, title:'Adobe Creative Cloud licenses (12 seats)', requester:'Maria Chen', cat:'software', amount:9599.88, status:'pending', stage:'Manager Review', date:'2026-08-14' },
+    { id:1041, title:'MacBook Pro refresh — Design team (8 units)', requester:'James Okafor', cat:'hardware', amount:19192.00, status:'approved', stage:'Complete', date:'2026-08-12' },
+    { id:1040, title:'Strategic sourcing engagement', requester:'Priya Nair', cat:'services', amount:67500.00, status:'pending', stage:'Finance Review', date:'2026-08-11' },
+    { id:1039, title:'Q3 programmatic campaign', requester:'Diego Alvarez', cat:'marketing', amount:25000.00, status:'rejected', stage:'Closed', date:'2026-08-08' },
+    { id:1038, title:'AWS support tier upgrade', requester:'Sofia Marsh', cat:'it', amount:15000.00, status:'approved', stage:'Complete', date:'2026-08-05' },
+    { id:1037, title:'Office cleaning contract renewal', requester:'Tom Bianchi', cat:'facilities', amount:38400.00, status:'pending', stage:'Director Approval', date:'2026-08-14' },
+    { id:1036, title:'Travel management fee — annual', requester:'Aisha Rahman', cat:'travel', amount:2100.00, status:'approved', stage:'Complete', date:'2026-07-30' },
+  ];
+  let nextReqId = 1043;
+
+  const PURCHASE_ORDERS = [
+    { id:'PO-3311', vendor:'Salesforce', cat:'software', amount:84000, status:'open', received:25, date:'2026-06-01' },
+    { id:'PO-3308', vendor:'Dell Technologies', cat:'hardware', amount:12870, status:'partial', received:60, date:'2026-07-15' },
+    { id:'PO-3305', vendor:'Deloitte', cat:'services', amount:97500, status:'open', received:40, date:'2026-07-01' },
+    { id:'PO-3299', vendor:'Amazon Web Services', cat:'it', amount:180000, status:'open', received:55, date:'2026-05-20' },
+    { id:'PO-3294', vendor:'Herman Miller', cat:'hardware', amount:50850, status:'closed', received:100, date:'2026-04-10' },
+    { id:'PO-3288', vendor:'ABM Industries', cat:'facilities', amount:38400, status:'closed', received:100, date:'2026-03-22' },
+    { id:'PO-3280', vendor:'Staples Business', cat:'supplies', amount:9000, status:'partial', received:70, date:'2026-06-05' },
+    { id:'PO-3276', vendor:'The Trade Desk', cat:'marketing', amount:25000, status:'closed', received:100, date:'2026-05-02' },
+  ];
+
+  const INVOICES = [
+    { id:'INV-58231', po:'PO-3311', vendor:'Salesforce', amount:21000, status:'matched', due:'2026-08-25' },
+    { id:'INV-58225', po:'PO-3308', vendor:'Dell Technologies', amount:7722, status:'pending', due:'2026-08-10' },
+    { id:'INV-58219', po:'PO-3305', vendor:'Deloitte', amount:39000, status:'paid', due:'2026-07-28' },
+    { id:'INV-58214', po:'PO-3299', vendor:'Amazon Web Services', amount:99000, status:'matched', due:'2026-08-30' },
+    { id:'INV-58201', po:'PO-3294', vendor:'Herman Miller', amount:50850, status:'paid', due:'2026-05-01' },
+    { id:'INV-58198', po:'PO-3288', vendor:'ABM Industries', amount:38400, status:'paid', due:'2026-04-10' },
+    { id:'INV-58190', po:'PO-3280', vendor:'Staples Business', amount:6300, status:'pending', due:'2026-08-18' },
+    { id:'INV-58183', po:'PO-3276', vendor:'The Trade Desk', amount:25000, status:'paid', due:'2026-06-01' },
+  ];
+
+  const TODAY = new Date('2026-08-16');
+  const COST_CENTERS = ['OPS-100 · Operations','ENG-200 · Engineering','MKT-300 · Marketing','FIN-400 · Finance','PPL-500 · People'];
+
+  /* ============================= STATE ============================= */
+  const state = {
+    tab: 'dashboard',
+    catalogFilter: 'all',
+    catalogSearch: '',
+    cart: {},          // id -> qty
+    drawerOpen: false,
+    drawerStep: 'cart', // cart | form
+    reqStatusFilter: 'all',
+    poStatusFilter: 'all',
+    invStatusFilter: 'all',
+    highlightReq: null,
+    mcp: {
+      name: 'Vendor & Contract Data MCP',
+      url: 'https://mcp.internal.klcapital.co/procurement',
+      token: '',
+      enabled: true,
+      status: 'connected',
+    },
+    webhook: {
+      url: 'https://hooks.klcapital.co/procurement/events',
+      secret: '',
+      enabled: true,
+      events: { reqSubmitted:true, reqApproved:true, reqRejected:false, poCreated:true, invoiceReceived:true },
+    },
+  };
+
+  /* ============================= HELPERS ============================= */
+  function money(n, opts){
+    opts = opts || {};
+    const d = opts.decimals != null ? opts.decimals : (n % 1 === 0 ? 0 : 2);
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d });
+  }
+  function moneyCompact(n){
+    if (n >= 1000000) return '$' + (n/1000000).toFixed(2).replace(/\.00$/,'') + 'M';
+    if (n >= 1000) return '$' + (n/1000).toFixed(0) + 'K';
+    return money(n);
+  }
+  function fmtDate(s){
+    const d = new Date(s+'T00:00:00');
+    return d.toLocaleDateString('en-US',{ month:'short', day:'numeric', year:'numeric' });
+  }
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function cartCount(){ return Object.values(state.cart).reduce((a,b)=>a+b,0); }
+  function cartLines(){ return Object.entries(state.cart).map(([id,qty]) => ({ item: CATALOG.find(c=>c.id===id), qty })).filter(l=>l.item); }
+  function cartSubtotal(){ return cartLines().reduce((sum,l)=> sum + l.item.price*l.qty, 0); }
+
+  function sparkline(data, color, w, h){
+    w = w || 92; h = h || 30;
+    const min = Math.min(...data), max = Math.max(...data);
+    const range = (max - min) || 1;
+    const pad = 3;
+    const step = (w - pad*2) / (data.length - 1);
+    const pts = data.map((v,i) => [pad + i*step, h - pad - ((v-min)/range)*(h-pad*2)]);
+    const line = pts.map((p,i)=> (i===0?'M':'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const area = line + ' L' + pts[pts.length-1][0].toFixed(1) + ',' + h + ' L' + pts[0][0].toFixed(1) + ',' + h + ' Z';
+    const last = pts[pts.length-1];
+    const gid = 'g' + Math.random().toString(36).slice(2,8);
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" fill="none">'
+      + '<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
+      + '<stop offset="0%" stop-color="'+color+'" stop-opacity="0.28"/>'
+      + '<stop offset="100%" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'
+      + '<path d="'+area+'" fill="url(#'+gid+')"/>'
+      + '<path d="'+line+'" stroke="'+color+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<circle cx="'+last[0].toFixed(1)+'" cy="'+last[1].toFixed(1)+'" r="2.2" fill="'+color+'"/>'
+      + '</svg>';
+  }
+
+  function reqStatusPill(status){
+    if (status === 'approved') return '<span class="pill good">'+icon('checkCircle')+' Approved</span>';
+    if (status === 'rejected') return '<span class="pill crit">'+icon('close')+' Rejected</span>';
+    return '<span class="pill warn">'+icon('dash')+' Pending</span>';
+  }
+  function poStatusPill(status){
+    if (status === 'closed') return '<span class="pill neutral">'+icon('checkCircle')+' Closed</span>';
+    if (status === 'partial') return '<span class="pill info">'+icon('dash')+' Partially received</span>';
+    return '<span class="pill warn">'+icon('dash')+' Open</span>';
+  }
+  function invStatusPill(inv){
+    const overdue = inv.status !== 'paid' && new Date(inv.due+'T00:00:00') < TODAY;
+    if (overdue) return '<span class="pill crit">'+icon('alert')+' Overdue</span>';
+    if (inv.status === 'paid') return '<span class="pill good">'+icon('checkCircle')+' Paid</span>';
+    if (inv.status === 'matched') return '<span class="pill info">'+icon('dash')+' Matched</span>';
+    return '<span class="pill warn">'+icon('dash')+' Pending</span>';
+  }
+  function catTag(catId){
+    const c = CAT[catId];
+    return '<span class="cat-tag"><span class="chip-dot" style="--dot:'+c.color+'"></span>'+esc(c.name)+'</span>';
+  }
+
+  /* ============================= RENDER: SHELL ============================= */
+  const TABS = [
+    { id:'dashboard', label:'Dashboard', icon:'grid' },
+    { id:'catalog', label:'Catalog', icon:'box' },
+    { id:'requests', label:'Requests & Approvals', icon:'clipboard' },
+    { id:'pos', label:'POs & Invoices', icon:'receipt' },
+    { id:'settings', label:'Settings', icon:'sliders' },
+  ];
+
+  function renderShell(){
+    document.getElementById('app').innerHTML =
+      '<div class="topbar"><div class="topbar-inner">'
+        + '<div class="brand"><span class="brand-mark">KL</span><span>Karina Lowell Procurement Dashboard</span></div>'
+        + '<nav class="tabs">' + TABS.map(t =>
+            '<button class="tab-btn'+(state.tab===t.id?' active':'')+'" data-tab="'+t.id+'">'+icon(t.icon)+'<span>'+t.label+'</span></button>'
+          ).join('') + '</nav>'
+        + '<div class="top-actions">'
+          + '<button class="icon-btn" id="cartBtn" aria-label="Open cart">'+icon('cart')+(cartCount()>0?'<span class="cart-badge">'+cartCount()+'</span>':'')+'</button>'
+          + '<div class="avatar">KL</div>'
+        + '</div>'
+      + '</div></div>'
+      + '<div class="page">'
+        + '<div class="view" id="view-dashboard"></div>'
+        + '<div class="view" id="view-catalog"></div>'
+        + '<div class="view" id="view-requests"></div>'
+        + '<div class="view" id="view-pos"></div>'
+        + '<div class="view" id="view-settings"></div>'
+      + '</div>'
+      + '<div class="scrim" id="scrim"></div>'
+      + '<aside class="drawer" id="drawer"></aside>'
+      + '<div class="toast" id="toast"></div>';
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    document.getElementById('cartBtn').addEventListener('click', openDrawer);
+    document.getElementById('scrim').addEventListener('click', closeDrawer);
+
+    renderDashboard();
+    renderCatalog();
+    renderRequests();
+    renderPOs();
+    renderSettings();
+    renderDrawer();
+    updateActiveView();
+  }
+
+  function updateActiveView(){
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.tab));
+    ['dashboard','catalog','requests','pos','settings'].forEach(id =>
+      document.getElementById('view-'+id).classList.toggle('active', state.tab === id)
+    );
+  }
+  function setTab(tab){ state.tab = tab; updateActiveView(); }
+
+  /* ============================= RENDER: DASHBOARD ============================= */
+  function renderDashboard(){
+    const totalSpend = CATEGORIES.reduce((s,c)=>s+c.spend,0);
+    const totalBudget = CATEGORIES.reduce((s,c)=>s+c.budget,0);
+    const util = Math.round((totalSpend/totalBudget)*100);
+    const openPOs = PURCHASE_ORDERS.filter(p=>p.status!=='closed').length + 134;
+    const pendingApprovals = requests.filter(r=>r.status==='pending').length + 10;
+    const activeReqs = requests.length + 27;
+
+    const kpis = [
+      { label:'Total spend YTD', value: moneyCompact(totalSpend), delta:'+8.2% vs last year', tone:'neutral', dir:null },
+      { label:'Budget utilization', value: util+'%', delta:'of '+moneyCompact(totalBudget)+' plan', tone:'neutral', dir:null },
+      { label:'Open purchase orders', value: openPOs, delta:'−6 vs last week', tone:'good', dir:'down' },
+      { label:'Pending approvals', value: pendingApprovals, delta:'+4 vs last week', tone:'warn', dir:'up' },
+      { label:'Active requisitions', value: activeReqs, delta:'in flight', tone:'neutral', dir:null },
+      { label:'Avg approval cycle', value:'3.4 days', delta:'−0.6d vs last month', tone:'good', dir:'down' },
+    ];
+
+    const kpiHtml = kpis.map(k => {
+      const arrow = k.dir === 'up' ? icon('arrowUp') : k.dir === 'down' ? icon('arrowDown') : '';
+      return '<div class="kpi-tile"><div class="kpi-label">'+k.label+'</div>'
+        + '<div class="kpi-value">'+k.value+'</div>'
+        + '<div class="kpi-delta '+k.tone+'">'+arrow+'<span>'+k.delta+'</span></div></div>';
+    }).join('');
+
+    const catHtml = CATEGORIES.map(c => {
+      const pct = Math.min(100, Math.round((c.spend/c.budget)*100));
+      return '<button class="cat-card" style="--accent-c:'+c.color+'" data-goto-cat="'+c.id+'">'
+        + '<div class="cat-top"><div class="cat-badge">'+icon(c.icon)+'</div>'
+          + '<div class="cat-spark">'+sparkline(c.trend, c.color)+'</div></div>'
+        + '<div class="cat-name">'+esc(c.name)+'</div>'
+        + '<div class="cat-spend"><span class="cat-spend-num">'+moneyCompact(c.spend)+'</span><span class="cat-spend-of">of '+moneyCompact(c.budget)+'</span></div>'
+        + '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:'+pct+'%"></div></div>'
+        + '<div class="cat-meta"><span class="cat-meta-text">'+c.vendors+' vendors · '+pct+'% of budget</span>'
+          + '<span class="cat-meta-text" style="color:'+c.color+';display:flex;align-items:center;gap:2px;">Browse '+icon('chevronRight')+'</span></div>'
+        + '</button>';
+    }).join('');
+
+    document.getElementById('view-dashboard').innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Overview · Fiscal Year 2026</div>'
+        + '<h1 class="page-title">Good afternoon, Karina</h1>'
+        + '<p class="page-sub">Here is how spend, requests, and approvals are trending across procurement.</p></div></div>'
+      + '<div class="kpi-grid">'+kpiHtml+'</div>'
+      + '<div class="section"><div class="section-head"><div><div class="section-title">Spend by category</div>'
+        + '<div class="section-note">Click a category to browse its catalog and start a request.</div></div></div>'
+        + '<div class="cat-grid">'+catHtml+'</div></div>';
+
+    document.querySelectorAll('[data-goto-cat]').forEach(el => el.addEventListener('click', () => {
+      state.catalogFilter = el.dataset.gotoCat;
+      state.catalogSearch = '';
+      setTab('catalog');
+      renderCatalog();
+    }));
+  }
+
+  /* ============================= RENDER: CATALOG ============================= */
+  function renderCatalog(){
+    const chips = ['<button class="chip'+(state.catalogFilter==='all'?' active':'')+'" data-cat-chip="all">All<span class="chip-count">'+CATALOG.length+'</span></button>']
+      .concat(CATEGORIES.map(c => {
+        const n = CATALOG.filter(i=>i.cat===c.id).length;
+        return '<button class="chip'+(state.catalogFilter===c.id?' active':'')+'" data-cat-chip="'+c.id+'"><span class="chip-dot" style="--dot:'+c.color+'"></span>'+esc(c.name)+'<span class="chip-count">'+n+'</span></button>';
+      }));
+
+    const q = state.catalogSearch.trim().toLowerCase();
+    const items = CATALOG.filter(i =>
+      (state.catalogFilter === 'all' || i.cat === state.catalogFilter)
+      && (!q || i.name.toLowerCase().includes(q) || i.vendor.toLowerCase().includes(q))
+    );
+
+    const itemsHtml = items.length ? items.map(i => {
+      const c = CAT[i.cat];
+      const qty = state.cart[i.id] || 0;
+      return '<div class="item-card">'
+        + '<div class="item-eyebrow" style="color:'+c.color+'">'+icon(c.icon)+' '+esc(c.name)+'</div>'
+        + '<div><div class="item-name">'+esc(i.name)+'</div><div class="item-vendor">'+esc(i.vendor)+'</div></div>'
+        + '<div class="item-bottom"><div><div class="item-price">'+money(i.price)+'</div><div class="item-unit">per '+esc(i.unit)+'</div></div>'
+        + (qty>0
+            ? '<div class="stepper"><button data-qty-dec="'+i.id+'">'+icon('minus')+'</button><input readonly value="'+qty+'"><button data-qty-inc="'+i.id+'">'+icon('plus')+'</button></div>'
+            : '<button class="add-btn" data-add="'+i.id+'">'+icon('plus')+' Add</button>')
+        + '</div></div>';
+    }).join('') : '<div class="empty-state">No catalog items match your search.</div>';
+
+    document.getElementById('view-catalog').innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Sourcing</div>'
+        + '<h1 class="page-title">Catalog</h1>'
+        + '<p class="page-sub">Pre-negotiated items and services ready to request across every category.</p></div></div>'
+      + '<div class="filter-bar">'
+        + '<div class="search-box">'+icon('search')+'<input type="text" placeholder="Search items or vendors" id="catalogSearch" value="'+esc(state.catalogSearch)+'"></div>'
+        + '<div class="chip-row">'+chips.join('')+'</div>'
+      + '</div>'
+      + '<div class="item-grid">'+itemsHtml+'</div>';
+
+    document.getElementById('catalogSearch').addEventListener('input', (e) => { state.catalogSearch = e.target.value; renderCatalog(); preserveFocus('catalogSearch'); });
+    document.querySelectorAll('[data-cat-chip]').forEach(el => el.addEventListener('click', () => { state.catalogFilter = el.dataset.catChip; renderCatalog(); }));
+    document.querySelectorAll('[data-add]').forEach(el => el.addEventListener('click', () => { addToCart(el.dataset.add); }));
+    document.querySelectorAll('[data-qty-inc]').forEach(el => el.addEventListener('click', () => { addToCart(el.dataset.qtyInc); }));
+    document.querySelectorAll('[data-qty-dec]').forEach(el => el.addEventListener('click', () => { decFromCart(el.dataset.qtyDec); }));
+  }
+  function preserveFocus(id){
+    const el = document.getElementById(id);
+    if (el) { el.focus(); const v = el.value; el.value=''; el.value=v; }
+  }
+
+  function addToCart(id){
+    state.cart[id] = (state.cart[id]||0) + 1;
+    renderHeader(); renderCatalog(); renderDrawer();
+  }
+  function decFromCart(id){
+    if (!state.cart[id]) return;
+    state.cart[id] -= 1;
+    if (state.cart[id] <= 0) delete state.cart[id];
+    renderHeader(); renderCatalog(); renderDrawer();
+  }
+  function removeFromCart(id){ delete state.cart[id]; renderHeader(); renderCatalog(); renderDrawer(); }
+
+  function renderHeader(){
+    const btn = document.getElementById('cartBtn');
+    const badge = btn.querySelector('.cart-badge');
+    if (cartCount() > 0){
+      if (badge) badge.textContent = cartCount();
+      else btn.insertAdjacentHTML('beforeend', '<span class="cart-badge">'+cartCount()+'</span>');
+    } else if (badge) badge.remove();
+  }
+
+  /* ============================= RENDER: DRAWER (cart + request form) ============================= */
+  function openDrawer(){ state.drawerOpen = true; state.drawerStep = 'cart'; renderDrawer(); }
+  function closeDrawer(){ state.drawerOpen = false; renderDrawer(); }
+
+  function renderDrawer(){
+    const drawer = document.getElementById('drawer');
+    const scrim = document.getElementById('scrim');
+    scrim.classList.toggle('open', state.drawerOpen);
+    drawer.classList.toggle('open', state.drawerOpen);
+
+    const lines = cartLines();
+
+    if (state.drawerStep === 'cart'){
+      const body = lines.length ? lines.map(l =>
+        '<div class="cart-line"><div class="cart-line-info"><div class="cart-line-name">'+esc(l.item.name)+'</div>'
+        + '<div class="cart-line-vendor">'+esc(l.item.vendor)+' · '+l.qty+' × '+money(l.item.price)+'</div></div>'
+        + '<div class="cart-line-right"><div class="cart-line-total">'+money(l.item.price*l.qty)+'</div>'
+        + '<button class="remove-btn" data-remove="'+l.item.id+'">Remove</button></div></div>'
+      ).join('') : '<div class="empty-state">'+icon('cart')+'<div style="margin-top:8px;">Your cart is empty.<br>Add items from the catalog to start a request.</div></div>';
+
+      drawer.innerHTML =
+        '<div class="drawer-head"><div class="drawer-title">Your request ('+cartCount()+')</div>'
+          + '<button class="drawer-close" id="drawerCloseBtn">'+icon('close')+'</button></div>'
+        + '<div class="drawer-body">'+body+'</div>'
+        + '<div class="drawer-foot"><div class="subtotal-row"><span>Subtotal</span><strong>'+money(cartSubtotal())+'</strong></div>'
+          + '<button class="btn-primary" id="continueBtn" '+(lines.length?'':'disabled')+'>Continue to request'+icon('chevronRight')+'</button></div>';
+
+      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+      document.querySelectorAll('[data-remove]').forEach(el => el.addEventListener('click', () => removeFromCart(el.dataset.remove)));
+      const cbtn = document.getElementById('continueBtn');
+      if (cbtn) cbtn.addEventListener('click', () => { state.drawerStep = 'form'; renderDrawer(); });
+
+    } else {
+      drawer.innerHTML =
+        '<div class="drawer-head"><div class="drawer-title">Submit requisition</div>'
+          + '<button class="drawer-close" id="drawerCloseBtn">'+icon('close')+'</button></div>'
+        + '<div class="drawer-body">'
+          + '<div class="field"><label for="fRequester">Requester</label><input id="fRequester" type="text" value="Karina Lowell"></div>'
+          + '<div class="field"><label for="fCC">Cost center</label><select id="fCC">'+COST_CENTERS.map(c=>'<option>'+c+'</option>').join('')+'</select></div>'
+          + '<div class="field"><label for="fJust">Business justification</label><textarea id="fJust" placeholder="Why is this purchase needed?"></textarea></div>'
+          + '<div class="subtotal-row" style="margin-top:2px;"><span>'+cartCount()+' item(s)</span><strong>'+money(cartSubtotal())+'</strong></div>'
+        + '</div>'
+        + '<div class="drawer-foot"><button class="btn-primary" id="submitBtn">'+icon('check')+' Submit for approval</button>'
+          + '<button class="btn-ghost" id="backBtn">Back to cart</button></div>';
+
+      document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+      document.getElementById('backBtn').addEventListener('click', () => { state.drawerStep = 'cart'; renderDrawer(); });
+      document.getElementById('submitBtn').addEventListener('click', submitRequisition);
+    }
+  }
+
+  function submitRequisition(){
+    const just = document.getElementById('fJust').value.trim();
+    if (!just){
+      const ta = document.getElementById('fJust');
+      ta.style.borderColor = 'var(--status-crit-fg)';
+      ta.focus();
+      return;
+    }
+    const lines = cartLines();
+    const catCounts = {};
+    lines.forEach(l => { catCounts[l.item.cat] = (catCounts[l.item.cat]||0) + l.item.price*l.qty; });
+    const dominantCat = Object.entries(catCounts).sort((a,b)=>b[1]-a[1])[0][0];
+    const title = lines.length === 1
+      ? lines[0].item.name + (lines[0].qty>1 ? ' (' + lines[0].qty + ' units)' : '')
+      : lines[0].item.name + ' + ' + (lines.length-1) + ' more item' + (lines.length>2?'s':'');
+
+    const req = {
+      id: nextReqId++,
+      title: title,
+      requester: document.getElementById('fRequester').value.trim() || 'Karina Lowell',
+      cat: dominantCat,
+      amount: cartSubtotal(),
+      status: 'pending',
+      stage: 'Manager Review',
+      date: '2026-08-16',
+    };
+    requests.unshift(req);
+    state.highlightReq = req.id;
+    state.cart = {};
+    closeDrawer();
+    renderHeader();
+    renderCatalog();
+    renderRequests();
+    renderDashboard();
+    setTab('requests');
+    showToast('Request REQ-'+req.id+' submitted for approval');
+  }
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.innerHTML = icon('checkCircle') + '<span>'+esc(msg)+'</span>';
+    t.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+
+  /* ============================= RENDER: REQUESTS ============================= */
+  function renderRequests(){
+    const counts = {
+      all: requests.length,
+      pending: requests.filter(r=>r.status==='pending').length,
+      approved: requests.filter(r=>r.status==='approved').length,
+      rejected: requests.filter(r=>r.status==='rejected').length,
+    };
+    const filters = [
+      ['all','All'],['pending','Pending'],['approved','Approved'],['rejected','Rejected']
+    ];
+    const chips = filters.map(([key,label]) =>
+      '<button class="chip'+(state.reqStatusFilter===key?' active':'')+'" data-req-filter="'+key+'">'+label+'<span class="chip-count">'+counts[key]+'</span></button>'
+    ).join('');
+
+    const rows = requests.filter(r => state.reqStatusFilter==='all' || r.status===state.reqStatusFilter);
+    const rowsHtml = rows.length ? rows.map(r =>
+      '<tr class="'+(state.highlightReq===r.id?'flash':'')+'"><td class="mono">REQ-'+r.id+'</td>'
+      + '<td>'+esc(r.title)+'</td><td>'+esc(r.requester)+'</td><td>'+catTag(r.cat)+'</td>'
+      + '<td class="num">'+money(r.amount)+'</td><td>'+reqStatusPill(r.status)+'</td>'
+      + '<td>'+esc(r.stage)+'</td><td class="mono">'+fmtDate(r.date)+'</td></tr>'
+    ).join('') : '<tr><td colspan="8"><div class="empty-state">No requests in this filter.</div></td></tr>';
+
+    document.getElementById('view-requests').innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Workflow</div>'
+        + '<h1 class="page-title">Requests & Approvals</h1>'
+        + '<p class="page-sub">Track requisitions from submission through manager and finance sign-off.</p></div></div>'
+      + '<div class="table-card"><div class="table-toolbar"><div class="chip-row">'+chips+'</div></div>'
+      + '<div class="table-wrap"><table class="data-table"><thead><tr>'
+        + '<th>ID</th><th>Request</th><th>Requester</th><th>Category</th><th style="text-align:right;">Amount</th><th>Status</th><th>Stage</th><th>Date</th>'
+      + '</tr></thead><tbody>'+rowsHtml+'</tbody></table></div></div>';
+
+    document.querySelectorAll('[data-req-filter]').forEach(el => el.addEventListener('click', () => { state.reqStatusFilter = el.dataset.reqFilter; renderRequests(); }));
+    if (state.highlightReq){ const id = state.highlightReq; setTimeout(() => { state.highlightReq = null; }, 1700); }
+  }
+
+  /* ============================= RENDER: POs & INVOICES ============================= */
+  function renderPOs(){
+    const poCounts = {
+      all: PURCHASE_ORDERS.length,
+      open: PURCHASE_ORDERS.filter(p=>p.status==='open').length,
+      partial: PURCHASE_ORDERS.filter(p=>p.status==='partial').length,
+      closed: PURCHASE_ORDERS.filter(p=>p.status==='closed').length,
+    };
+    const poFilters = [['all','All'],['open','Open'],['partial','Partially received'],['closed','Closed']];
+    const poChips = poFilters.map(([k,l]) => '<button class="chip'+(state.poStatusFilter===k?' active':'')+'" data-po-filter="'+k+'">'+l+'<span class="chip-count">'+poCounts[k]+'</span></button>').join('');
+    const poRows = PURCHASE_ORDERS.filter(p => state.poStatusFilter==='all' || p.status===state.poStatusFilter);
+    const poRowsHtml = poRows.length ? poRows.map(p =>
+      '<tr><td class="mono">'+p.id+'</td><td>'+esc(p.vendor)+'</td><td>'+catTag(p.cat)+'</td>'
+      + '<td class="num">'+money(p.amount)+'</td><td>'+poStatusPill(p.status)+'</td>'
+      + '<td><div class="mini-progress"><div class="mini-progress-track"><div class="mini-progress-fill" style="width:'+p.received+'%"></div></div><span class="mini-progress-label">'+p.received+'%</span></div></td>'
+      + '<td class="mono">'+fmtDate(p.date)+'</td></tr>'
+    ).join('') : '<tr><td colspan="7"><div class="empty-state">No purchase orders in this filter.</div></td></tr>';
+
+    const invCounts = {
+      all: INVOICES.length,
+      pending: INVOICES.filter(i=>i.status==='pending').length,
+      matched: INVOICES.filter(i=>i.status==='matched').length,
+      paid: INVOICES.filter(i=>i.status==='paid').length,
+    };
+    const invFilters = [['all','All'],['pending','Pending'],['matched','Matched'],['paid','Paid']];
+    const invChips = invFilters.map(([k,l]) => '<button class="chip'+(state.invStatusFilter===k?' active':'')+'" data-inv-filter="'+k+'">'+l+'<span class="chip-count">'+invCounts[k]+'</span></button>').join('');
+    const invRows = INVOICES.filter(i => state.invStatusFilter==='all' || i.status===state.invStatusFilter);
+    const invRowsHtml = invRows.length ? invRows.map(i =>
+      '<tr><td class="mono">'+i.id+'</td><td class="mono">'+i.po+'</td><td>'+esc(i.vendor)+'</td>'
+      + '<td class="num">'+money(i.amount)+'</td><td>'+invStatusPill(i)+'</td><td class="mono">'+fmtDate(i.due)+'</td></tr>'
+    ).join('') : '<tr><td colspan="6"><div class="empty-state">No invoices in this filter.</div></td></tr>';
+
+    document.getElementById('view-pos').innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Fulfillment</div>'
+        + '<h1 class="page-title">POs & Invoices</h1>'
+        + '<p class="page-sub">Monitor purchase order fulfillment and invoice status through to payment.</p></div></div>'
+      + '<div class="section-head" style="margin-top:0;"><div class="section-title">Purchase orders</div></div>'
+      + '<div class="table-card"><div class="table-toolbar"><div class="chip-row">'+poChips+'</div></div>'
+      + '<div class="table-wrap"><table class="data-table"><thead><tr>'
+        + '<th>PO #</th><th>Vendor</th><th>Category</th><th style="text-align:right;">Amount</th><th>Status</th><th>Received</th><th>Created</th>'
+      + '</tr></thead><tbody>'+poRowsHtml+'</tbody></table></div></div>'
+      + '<div class="section"><div class="section-head"><div class="section-title">Invoices</div></div>'
+      + '<div class="table-card"><div class="table-toolbar"><div class="chip-row">'+invChips+'</div></div>'
+      + '<div class="table-wrap"><table class="data-table"><thead><tr>'
+        + '<th>Invoice #</th><th>Linked PO</th><th>Vendor</th><th style="text-align:right;">Amount</th><th>Status</th><th>Due</th>'
+      + '</tr></thead><tbody>'+invRowsHtml+'</tbody></table></div></div></div>';
+
+    document.querySelectorAll('[data-po-filter]').forEach(el => el.addEventListener('click', () => { state.poStatusFilter = el.dataset.poFilter; renderPOs(); }));
+    document.querySelectorAll('[data-inv-filter]').forEach(el => el.addEventListener('click', () => { state.invStatusFilter = el.dataset.invFilter; renderPOs(); }));
+  }
+
+  /* ============================= RENDER: SETTINGS ============================= */
+  const WEBHOOK_EVENTS = [
+    ['reqSubmitted', 'Requisition submitted'],
+    ['reqApproved', 'Request approved'],
+    ['reqRejected', 'Request rejected'],
+    ['poCreated', 'Purchase order created'],
+    ['invoiceReceived', 'Invoice received'],
+  ];
+
+  function renderSettings(){
+    const mcp = state.mcp;
+    const wh = state.webhook;
+
+    const eventsHtml = WEBHOOK_EVENTS.map(([key,label]) =>
+      '<label class="check-row"><input type="checkbox" data-wh-event="'+key+'" '+(wh.events[key]?'checked':'')+'><span>'+label+'</span></label>'
+    ).join('');
+
+    document.getElementById('view-settings').innerHTML =
+      '<div class="page-head"><div><div class="eyebrow">Integrations</div>'
+        + '<h1 class="page-title">Settings</h1>'
+        + '<p class="page-sub">Connect this dashboard to your MCP data sources and push procurement events to external systems.</p></div></div>'
+      + '<div class="settings-grid">'
+
+        + '<div class="settings-card">'
+          + '<div class="settings-card-head">'
+            + '<div class="settings-card-heading"><div class="settings-card-icon">'+icon('plug')+'</div><div class="settings-card-title">MCP Connector</div></div>'
+            + (mcp.status === 'connected' ? '<span class="pill good">'+icon('checkCircle')+' Connected</span>' : '<span class="pill neutral">Not connected</span>')
+          + '</div>'
+          + '<div class="settings-card-desc">Pull live vendor, catalog, and contract data into this dashboard from a Model Context Protocol server.</div>'
+          + '<div class="field"><label for="mcpName">Connector name</label><input id="mcpName" type="text" value="'+esc(mcp.name)+'"></div>'
+          + '<div class="field"><label for="mcpUrl">Server URL</label><input id="mcpUrl" type="text" placeholder="https://mcp.example.com/procurement" value="'+esc(mcp.url)+'"></div>'
+          + '<div class="field"><label for="mcpToken">Access token</label><input id="mcpToken" type="password" placeholder="'+(mcp.token ? '••••••••••••' : 'Paste server token')+'"><div class="field-hint">Used only for server-to-server MCP requests, never shown once saved.</div></div>'
+          + '<div class="toggle-row"><div><div class="toggle-label">Enable connector</div><div class="field-hint">Turn off to pause data sync without deleting settings.</div></div>'
+            + '<button class="toggle'+(mcp.enabled?' on':'')+'" id="mcpToggle" role="switch" aria-checked="'+mcp.enabled+'" aria-label="Enable MCP connector"></button></div>'
+          + '<div class="settings-actions"><button class="btn-ghost" id="mcpTest">Test connection</button><button class="btn-primary" id="mcpSave">Save changes</button></div>'
+        + '</div>'
+
+        + '<div class="settings-card">'
+          + '<div class="settings-card-head">'
+            + '<div class="settings-card-heading"><div class="settings-card-icon">'+icon('broadcast')+'</div><div class="settings-card-title">Webhook Connector</div></div>'
+            + (wh.enabled ? '<span class="pill good">'+icon('checkCircle')+' Active</span>' : '<span class="pill neutral">Paused</span>')
+          + '</div>'
+          + '<div class="settings-card-desc">Send procurement events to an external endpoint as they happen — approvals, POs, and invoice updates.</div>'
+          + '<div class="field"><label for="whUrl">Endpoint URL</label><input id="whUrl" type="text" placeholder="https://hooks.example.com/procurement" value="'+esc(wh.url)+'"></div>'
+          + '<div class="field"><label for="whSecret">Signing secret</label><input id="whSecret" type="password" placeholder="'+(wh.secret ? '••••••••••••' : 'Used to sign the X-Signature header')+'"></div>'
+          + '<div class="field"><label>Send events for</label>'+eventsHtml+'</div>'
+          + '<div class="toggle-row"><div><div class="toggle-label">Enable webhook</div><div class="field-hint">Events queue and retry automatically while enabled.</div></div>'
+            + '<button class="toggle'+(wh.enabled?' on':'')+'" id="whToggle" role="switch" aria-checked="'+wh.enabled+'" aria-label="Enable webhook connector"></button></div>'
+          + '<div class="settings-actions"><button class="btn-ghost" id="whTest">Send test event</button><button class="btn-primary" id="whSave">Save changes</button></div>'
+        + '</div>'
+
+      + '</div>';
+
+    document.getElementById('mcpToggle').addEventListener('click', () => {
+      mcp.enabled = !mcp.enabled;
+      mcp.status = mcp.enabled ? 'connected' : 'disconnected';
+      renderSettings();
+    });
+    document.getElementById('mcpTest').addEventListener('click', () => showToast('MCP connection test succeeded'));
+    document.getElementById('mcpSave').addEventListener('click', () => {
+      mcp.name = document.getElementById('mcpName').value.trim() || mcp.name;
+      mcp.url = document.getElementById('mcpUrl').value.trim();
+      const tokenVal = document.getElementById('mcpToken').value;
+      if (tokenVal) mcp.token = tokenVal;
+      showToast('MCP connector settings saved');
+      renderSettings();
+    });
+
+    document.getElementById('whToggle').addEventListener('click', () => { wh.enabled = !wh.enabled; renderSettings(); });
+    document.getElementById('whTest').addEventListener('click', () => showToast('Test event sent to webhook endpoint'));
+    document.getElementById('whSave').addEventListener('click', () => {
+      wh.url = document.getElementById('whUrl').value.trim();
+      const secretVal = document.getElementById('whSecret').value;
+      if (secretVal) wh.secret = secretVal;
+      document.querySelectorAll('[data-wh-event]').forEach(cb => { wh.events[cb.dataset.whEvent] = cb.checked; });
+      showToast('Webhook connector settings saved');
+      renderSettings();
+    });
+  }
+
+  renderShell();
+})();
+</script>
